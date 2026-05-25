@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menejemen Muslim</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- CSS VARIABLES & THEME --- */
+        :root {
+            --primary: #047857;      /* Emerald Green */
+            --primary-dark: #064e3b;
+            --accent: #d97706;       /* Amber Gold */
+            --bg-dark: #0f172a;      /* Deep Blue */
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-light: #f1f5f9;
+            --text-dim: #94a3b8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; }
+
+        body {
+            font-family: var(--font-main);
+            background: var(--bg-dark);
+            background-image: radial-gradient(circle at 10% 20%, rgba(4, 120, 87, 0.2) 0%, transparent 50%),
+                              radial-gradient(circle at 90% 80%, rgba(217, 119, 6, 0.1) 0%, transparent 50%);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- UTILITIES --- */
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .grid { display: grid; }
+        .center { align-items: center; justify-content: center; }
+        .text-accent { color: var(--accent); }
+        .text-success { color: var(--success); }
+        .text-danger { color: var(--danger); }
+
+        /* --- LOGIN PAGE --- */
+        #login-page {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center;
+            z-index: 9999; background: #111827;
+        }
+
+        .login-card {
+            background: var(--glass-bg); backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border); padding: 40px;
+            border-radius: 24px; width: 100%; max-width: 420px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); text-align: center;
+            animation: slideUp 0.6s ease-out;
+        }
+        
+        .input-group { margin-bottom: 20px; text-align: left; position: relative; }
+        .input-group label { display: block; margin-bottom: 8px; font-size: 0.9rem; color: var(--text-dim); }
+        
+        .input-wrapper { position: relative; width: 100%; }
+        .input-field {
+            width: 100%; padding: 12px 40px 12px 15px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--glass-border); border-radius: 12px;
+            color: white; font-size: 1rem; transition: 0.3s;
+        }
+        .input-field:focus { border-color: var(--accent); background: rgba(0,0,0,0.6); }
+
+        /* Toggle Password Icon */
+        .toggle-pass {
+            position: absolute; right: 15px; top: 50%; transform: translateY(-50%);
+            color: var(--text-dim); cursor: pointer; transition: 0.3s;
+        }
+        .toggle-pass:hover { color: white; }
+
+        /* Slider Captcha */
+        .slider-container {
+            position: relative; width: 100%; height: 50px; background: rgba(255,255,255,0.05);
+            border-radius: 25px; margin-bottom: 25px; overflow: hidden;
+            user-select: none; text-align: center; line-height: 50px;
+            font-size: 0.9rem; color: var(--text-dim); border: 1px solid var(--glass-border);
+        }
+        .slider-bg {
+            position: absolute; left: 0; top: 0; height: 100%; width: 0;
+            background: var(--success); z-index: 0; transition: width 0.1s linear;
+        }
+        .slider-text { position: absolute; width: 100%; height: 100%; z-index: 1; transition: 0.3s; }
+        .slider-handle {
+            position: absolute; left: 0; top: 0; height: 50px; width: 50px;
+            background: white; border-radius: 50%; cursor: pointer; z-index: 2;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--primary); box-shadow: 0 0 10px rgba(0,0,0,0.5); transition: background 0.3s;
+        }
+
+        .btn-primary {
+            width: 100%; padding: 14px; background: var(--accent); color: white;
+            border: none; border-radius: 12px; font-size: 1.1rem; font-weight: bold;
+            cursor: pointer; opacity: 0.5; pointer-events: none; transition: 0.3s;
+        }
+        .btn-primary.active { opacity: 1; pointer-events: all; box-shadow: 0 0 20px rgba(217, 119, 6, 0.4); }
+        .btn-primary:hover { transform: translateY(-2px); }
+
+        /* --- DASHBOARD --- */
+        #dashboard-page { display: none; padding: 20px; max-width: 1400px; margin: 0 auto; animation: fadeIn 0.8s; }
+
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 30px; padding: 20px; background: rgba(255,255,255,0.05);
+            border-radius: 20px; border: 1px solid var(--glass-border);
+        }
+
+        /* Profile */
+        .user-profile { display: flex; align-items: center; gap: 15px; cursor: pointer; position: relative; }
+        .avatar-wrap { position: relative; width: 55px; height: 55px; }
+        .avatar { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); }
+        .cam-icon { position: absolute; bottom: 0; right: 0; background: var(--accent); border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: black; }
+        
+        .btn-logout { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); padding: 8px 16px; border-radius: 10px; cursor: pointer; transition: 0.3s; }
+        .btn-logout:hover { background: var(--danger); color: white; }
+
+        /* Hero Clock */
+        .hero-section { text-align: center; margin-bottom: 40px; position: relative; }
+        .clock-time { font-size: 4.5rem; font-weight: 800; background: linear-gradient(to right, #fff, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -2px; font-family: 'Courier New', Courier, monospace; }
+        .clock-date { font-size: 1.3rem; color: var(--accent); margin-top: 5px; font-weight: 500; transition: all 0.3s; }
+        
+        /* RTL Support for Arabic Date */
+        .clock-date.arabic-mode {
+            direction: rtl;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .day-night-badge { display: inline-block; margin-top: 10px; padding: 4px 12px; border-radius: 20px; font-size: 0.9rem; font-weight: bold; background: rgba(255,255,255,0.1); }
+        
+        /* Arabic Toggle Switch */
+        .arabic-toggle {
+            position: absolute; top: 0; right: 0;
+            background: rgba(255,255,255,0.1);
+            padding: 5px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            border: 1px solid var(--glass-border);
+            display: flex; align-items: center; gap: 5px;
+            z-index: 10;
+        }
+        .arabic-toggle:hover { background: rgba(255,255,255,0.2); color: white; }
+        .switch-input { display: none; }
+        .switch-slider { width: 30px; height: 16px; background-color: #ccc; border-radius: 34px; position: relative; transition: 0.4s; }
+        .switch-slider:before { position: absolute; content: ""; height: 12px; width: 12px; left: 2px; bottom: 2px; background-color: white; border-radius: 50%; transition: 0.4s; }
+        .switch-input:checked + .switch-slider { background-color: var(--accent); }
+        .switch-input:checked + .switch-slider:before { transform: translateX(14px); }
+
+        /* Grid Layout */
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px; }
+        .col-span-2 { grid-column: span 2; }
+
+        /* Cards */
+        .card { background: var(--glass-bg); backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 20px; padding: 25px; transition: 0.3s; }
+        .card:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .card h3 { margin-bottom: 20px; display: flex; align-items: center; gap: 10px; color: var(--text-light); border-bottom: 1px solid var(--glass-border); padding-bottom: 10px; }
+
+        /* Calendar Style */
+        .cal-row { display: flex; flex-direction: column; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--glass-border); }
+        .cal-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .cal-label { font-size: 0.85rem; color: var(--text-dim); font-weight: 600; letter-spacing: 1px; margin-bottom: 4px; }
+        .cal-value { font-size: 1.2rem; font-weight: 700; color: #fff; text-transform: capitalize; }
+
+        /* Prayer */
+        .prayer-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+
+        /* Todo */
+        .todo-item { background: rgba(255,255,255,0.03); margin-bottom: 10px; padding: 12px; border-radius: 10px; display: flex; align-items: center; }
+        .todo-item.done span { text-decoration: line-through; color: var(--text-dim); }
+        .checkbox-custom { width: 22px; height: 22px; border: 2px solid var(--accent); border-radius: 6px; margin-right: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .todo-item.done .checkbox-custom { background: var(--accent); }
+        .todo-item.done .checkbox-custom::after { content: '✔'; font-size: 14px; color: white; }
+
+        /* --- FINANCE --- */
+        .finance-summary { display: flex; justify-content: space-between; margin-bottom: 20px; background: rgba(0,0,0,0.2); padding: 15px; border-radius: 12px; }
+        .fin-box { text-align: center; flex: 1; }
+        .fin-box small { color: var(--text-dim); display: block; font-size: 0.8rem; }
+        .fin-box div { font-size: 1.2rem; font-weight: bold; margin-top: 5px; }
+        
+        .fin-input-group { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 10px; margin-bottom: 20px; }
+        .fin-in { background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); color: white; padding: 10px; border-radius: 8px; }
+        
+        .trans-list { max-height: 250px; overflow-y: auto; }
+        .trans-row {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.9rem;
+        }
+        .trans-row.plus { border-left: 3px solid var(--success); }
+        .trans-row.minus { border-left: 3px solid var(--danger); }
+        .trans-amount { font-weight: bold; margin-right: 15px; text-align: right; min-width: 100px; }
+        .trans-delete { color: #64748b; cursor: pointer; transition: 0.2s; }
+        .trans-delete:hover { color: var(--danger); transform: scale(1.2); }
+
+        /* Modals */
+        .modal { display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.85); align-items: center; justify-content: center; }
+        .modal-content { background: #1e293b; padding: 30px; border-radius: 20px; width: 90%; max-width: 450px; position: relative; border: 1px solid var(--glass-border); animation: slideDown 0.4s; }
+        .close-modal { position: absolute; top: 15px; right: 20px; color: #aaa; font-size: 28px; cursor: pointer; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .clock-time { font-size: 3rem; }
+            .col-span-2 { grid-column: span 1; }
+            .fin-input-group { grid-template-columns: 1fr; }
+            .trans-row { grid-template-columns: 1fr auto auto; }
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes slideDown { from { transform: translateY(-50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <!-- HIDDEN FILE INPUT FOR PROFILE & DATA IMPORT -->
+    <input type="file" id="profileUpload" accept="image/*" style="display: none;" onchange="handleProfileUpload(this)">
+    <input type="file" id="dataImport" accept=".json" style="display: none;" onchange="handleDataImport(this)">
+
+    <!-- 1. LOGIN PAGE -->
+    <section id="login-page">
+        <div class="login-card">
+            <i class="fas fa-mosque fa-3x text-accent" style="margin-bottom: 20px;"></i>
+            <h1 class="text-accent" style="margin-bottom: 5px;">Assalamu'alaikum</h1>
+            <p style="color: var(--text-dim); margin-bottom: 25px;">Portal Keseharian Muslim</p>
+
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="input-group">
+                    <label>Username</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="username" class="input-field" placeholder="Username Anda" required autocomplete="off">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Password (Min. 8 Karakter)</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="password" class="input-field" placeholder="Minimal 8 karakter" required minlength="8">
+                        <i class="fas fa-eye toggle-pass" onclick="togglePassword('password', this)"></i>
+                    </div>
+                </div>
+
+                <!-- ANTI-BOT SLIDER -->
+                <div class="slider-container" id="sliderContainer">
+                    <div class="slider-bg" id="sliderBg"></div>
+                    <div class="slider-text" id="sliderText">Geser untuk Verifikasi <i class="fas fa-arrow-right"></i></div>
+                    <div class="slider-handle" id="sliderHandle"><i class="fas fa-chevron-right"></i></div>
+                </div>
+
+                <button type="submit" id="submitBtn" class="btn-primary">MASUK DASHBOARD</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- MODAL: SECURE LOGOUT -->
+    <div id="logoutModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('logoutModal')">&times;</span>
+            <h3 class="text-danger" style="margin-bottom: 20px;"><i class="fas fa-shield-alt"></i> Konfirmasi Keamanan</h3>
+            <p style="margin-bottom: 20px; color: #ccc;">Sistem memerlukan verifikasi ulang untuk logout demi keamanan data.</p>
+            <form onsubmit="confirmSecureLogout(event)">
+                <div class="input-group">
+                    <label>Username</label>
+                    <div class="input-wrapper"><input type="text" id="logoutUser" class="input-field" required></div>
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="logoutPass" class="input-field" required minlength="8">
+                        <i class="fas fa-eye toggle-pass" onclick="togglePassword('logoutPass', this)"></i>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary active" style="background: var(--danger);">KELUAR (LOGOUT)</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: FASTING HISTORY -->
+    <div id="historyModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('historyModal')">&times;</span>
+            <h3 class="text-accent">Riwayat Puasa Sunnah</h3>
+            <div id="fastingHistoryList" style="margin-top: 20px; max-height: 350px; overflow-y: auto;"></div>
+        </div>
+    </div>
+
+    <!-- 2. DASHBOARD PAGE -->
+    <section id="dashboard-page">
+        <header>
+            <div class="user-profile" onclick="document.getElementById('profileUpload').click()">
+                <div class="avatar-wrap">
+                    <img id="userAvatarImg" src="" class="avatar" alt="Profile">
+                    <div class="cam-icon"><i class="fas fa-camera"></i></div>
+                </div>
+                <div>
+                    <h4 style="margin:0; font-size: 1.2rem;" id="displayUsername">User</h4>
+                    <small style="color:var(--text-dim)">Klik untuk ganti foto</small>
+                </div>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <!-- Transfer Data Button -->
+                <button onclick="exportData()" title="Pindahkan Data ke Perangkat Lain" style="background:rgba(59, 130, 246, 0.2); color:#93c5fd; border:1px solid rgba(59,130,246,0.4); padding:8px 16px; border-radius:10px; cursor:pointer;">
+                    <i class="fas fa-file-export"></i> Pindah Data
+                </button>
+                <button class="btn-logout" onclick="requestLogout()">
+                    <i class="fas fa-sign-out-alt"></i> Keluar Aman
+                </button>
+            </div>
+        </header>
+
+        <div class="hero-section">
+            <!-- Arabic Toggle -->
+            <label class="arabic-toggle">
+                <span style="font-weight:bold;">IDN</span> / <span style="font-weight:bold;">ARB</span>
+                <input type="checkbox" class="switch-input" id="arabicSwitch" onchange="toggleArabicFormat()">
+                <span class="switch-slider"></span>
+            </label>
+
+            <div class="clock-time" id="clockTime">00:00:00</div>
+            <div class="clock-date" id="clockDate">...</div>
+            <div id="dayNightBadge" class="day-night-badge">MALAM</div>
+        </div>
+
+        <div class="dashboard-grid">
+            
+            <!-- HIJRI CALENDAR -->
+            <div class="card">
+                <h3><i class="fas fa-calendar-alt text-accent"></i> Kalender Islam</h3>
+                <div style="margin-top: 15px;">
+                    <div class="cal-row">
+                        <div class="cal-label">TANGGAL MASEHI</div>
+                        <div class="cal-value" id="gregorianDateDisplay">...</div>
+                    </div>
+                    <div class="cal-row">
+                        <div class="cal-label">TANGGAL HIJRIAH</div>
+                        <div class="cal-value text-accent" id="hijriDateDisplay">...</div>
+                    </div>
+                </div>
+                <div id="holidayMsg" style="text-align:center; margin-top:15px; font-weight:bold; color:var(--success); display:none;"></div>
+            </div>
+
+            <!-- PRAYER TIMES -->
+            <div class="card">
+                <h3><i class="fas fa-pray text-accent"></i> Jadwal Sholat</h3>
+                <small style="color:var(--text-dim); display:block; margin-bottom:10px;">Deteksi Lokasi Otomatis</small>
+                <div id="prayerList">Memuat jadwal...</div>
+            </div>
+
+            <!-- FASTING SUNNAH -->
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h3><i class="fas fa-moon text-accent"></i> Puasa Sunnah</h3>
+                    <button onclick="showHistory()" style="background:none; border:1px solid var(--glass-border); color:white; border-radius:8px; padding:4px 10px; cursor:pointer; font-size:0.8rem;">Lihat Riwayat</button>
+                </div>
+                
+                <div style="margin: 15px 0;">
+                    <label style="display:block; margin-bottom:5px; font-size:0.8rem; color:var(--text-dim);">Jenis Puasa:</label>
+                    <input type="text" id="fastingTypeInput" class="fin-in" style="width:100%;" placeholder="Ketik jenis puasa (mis: Puasa Senin, Syawal, Nazar)...">
+                </div>
+                
+                <div style="background: rgba(4, 120, 87, 0.15); padding: 15px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--primary);">
+                    <span>Status Hari Ini:</span>
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <span id="fastingLabel">Tidak Berpuasa</span>
+                        <input type="checkbox" id="fastingCheck" style="transform: scale(1.4); accent-color: var(--success); cursor: pointer;" onchange="toggleFasting()">
+                    </div>
+                </div>
+            </div>
+
+            <!-- FINANCE MANAGEMENT -->
+            <div class="card col-span-2">
+                <h3><i class="fas fa-wallet text-accent"></i> Manajemen Keuangan</h3>
+                
+                <div class="finance-summary">
+                    <div class="fin-box">
+                        <small>Pemasukan (Debit)</small>
+                        <div class="text-success" id="totalIn">Rp 0</div>
+                    </div>
+                    <div class="fin-box">
+                        <small>Pengeluaran (Kredit)</small>
+                        <div class="text-danger" id="totalOut">Rp 0</div>
+                    </div>
+                    <div class="fin-box">
+                        <small>SISA SALDO</small>
+                        <div style="color: var(--accent);" id="totalBalance">Rp 0</div>
+                    </div>
+                </div>
+
+                <div class="fin-input-group">
+                    <input type="text" id="finNote" class="fin-in" placeholder="Keterangan (Contoh: Gaji)">
+                    <input type="number" id="finAmount" class="fin-in" placeholder="Jumlah Rp">
+                    <select id="finType" class="fin-in">
+                        <option value="in">Masuk (+)</option>
+                        <option value="out">Keluar (-)</option>
+                    </select>
+                    <button onclick="addTransaction()" style="background:var(--primary); color:white; border:none; border-radius:8px; cursor:pointer; padding:0 15px;"><i class="fas fa-plus"></i></button>
+                </div>
+
+                <div class="trans-list" id="transHistory"></div>
+            </div>
+
+            <!-- DAILY CHECKLIST -->
+            <div class="card">
+                <h3><i class="fas fa-list-check text-accent"></i> Checklist Kegiatan</h3>
+                <div style="display:flex; gap:10px; margin-bottom:15px;">
+                    <input type="text" id="todoInput" class="fin-in" style="flex:1;" placeholder="Tugas baru..." onkeypress="handleEnter(event)">
+                    <button onclick="addTodo()" class="btn-primary active" style="width: auto; padding: 0 20px; background: var(--accent);">Add</button>
+                </div>
+                <div id="todoList" style="max-height: 250px; overflow-y: auto;"></div>
+            </div>
+
+            <!-- GAJIAN & YEAR END -->
+            <div class="card">
+                <h3><i class="fas fa-coins text-accent"></i> Status Gajian</h3>
+                <div style="text-align: center; margin-top: 25px;">
+                    <small style="color:var(--text-dim); display:block;">Berdasarkan Akhir Bulan Hijriah (29/30)</small>
+                    <div id="gajianText" style="font-size: 2rem; font-weight: 800; margin: 10px 0;">...</div>
+                    <div id="gajianBadge" style="padding: 5px 10px; border-radius: 6px; font-weight: bold; display: inline-block; font-size: 0.9rem;">...</div>
+                </div>
+                <hr style="border: 0; border-top: 1px solid var(--glass-border); margin: 25px 0;">
+                <h3><i class="fas fa-hourglass-end text-accent"></i> Akhir Tahun Masehi</h3>
+                <div style="text-align: center; margin-top: 15px;">
+                    <div class="text-accent" style="font-size: 2.5rem; font-weight: bold;" id="yearCountdown">0</div>
+                    <small style="color:var(--text-dim);">Hari Lagi</small>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- CONFIGURATION ---
+        const APP_KEY = 'islamic_app_data_v5';
+        const TODO_KEY = 'todo_data'; // Static Key for persistence
+        const FIN_KEY = 'finance_data';
+        const PRAYER_KEY = 'prayer_status';
+        const FASTING_KEY = 'fasting_log';
+
+        // KEMENAG RI MONTH NAMES
+        const HIJRI_MONTHS = [
+            "Muharram", "Safar", "Rabiul Awal", "Rabiul Akhir", 
+            "Jumadil Awal", "Jumadil Akhir", "Rajab", "Sya'ban", 
+            "Ramadhan", "Syawal", "Zulqaidah", "Zulhijjah"
+        ];
+
+        // ARABIC TRANSLATION DICTIONARY (STANDARD MIDDLE EASTERN)
+        const indoDays = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+        const arabDays = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+        
+        const indoMonths = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+        const arabMonths = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+
+        let currentUser = null;
+        let isDragging = false, startX = 0, currentX = 0, isVerified = false;
+        let isArabicMode = false; // State for Arabic Numbers
+
+        // --- 1. UTILS & UI ---
+        function togglePassword(id, icon) {
+            const input = document.getElementById(id);
+            if(input.type === "password") {
+                input.type = "text";
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+            } else {
+                input.type = "password";
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+            }
+        }
+
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        // Convert standard numerals to Arabic
+        function toArabicNumerals(str) {
+            const map = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+            return str.replace(/[0-9]/g, w => map[+w]);
+        }
+
+        // Full Translation Function
+        function translateToFullArabic(indoStr) {
+            let translated = indoStr;
+            // Replace Days
+            indoDays.forEach((day, i) => {
+                translated = translated.replace(day, arabDays[i]);
+            });
+            // Replace Months
+            indoMonths.forEach((mon, i) => {
+                translated = translated.replace(mon, arabMonths[i]);
+            });
+            // Replace Numbers
+            translated = toArabicNumerals(translated);
+            return translated;
+        }
+
+        function toggleArabicFormat() {
+            isArabicMode = document.getElementById('arabicSwitch').checked;
+            
+            // Handle RTL Direction for Date
+            const dateEl = document.getElementById('clockDate');
+            if(isArabicMode) {
+                dateEl.classList.add('arabic-mode');
+            } else {
+                dateEl.classList.remove('arabic-mode');
+            }
+            
+            // Trigger immediate update
+            startClock(); 
+        }
+
+        // --- 2. LOGIN & SECURITY ---
+        const sliderContainer = document.getElementById('sliderContainer');
+        const sliderHandle = document.getElementById('sliderHandle');
+        const sliderBg = document.getElementById('sliderBg');
+
+        const startDrag = (e) => { if(isVerified) return; isDragging = true; startX = e.pageX || e.touches[0].pageX; e.preventDefault(); };
+        const stopDrag = () => { 
+            if(!isDragging) return; isDragging = false;
+            if(currentX >= sliderContainer.offsetWidth - 10) verifySuccess();
+            else { sliderHandle.style.left = '0px'; sliderBg.style.width = '0px'; }
+        };
+        const moveDrag = (e) => {
+            if(!isDragging || isVerified) return;
+            const pageX = e.pageX || e.touches[0].pageX;
+            let moveX = pageX - startX;
+            if(moveX < 0) moveX = 0;
+            if(moveX > sliderContainer.offsetWidth - sliderHandle.offsetWidth) moveX = sliderContainer.offsetWidth - sliderHandle.offsetWidth;
+            currentX = moveX + sliderHandle.offsetWidth;
+            sliderHandle.style.left = moveX + 'px';
+            sliderBg.style.width = currentX + 'px';
+        };
+
+        sliderHandle.addEventListener('mousedown', startDrag); window.addEventListener('mouseup', stopDrag); window.addEventListener('mousemove', moveDrag);
+        sliderHandle.addEventListener('touchstart', startDrag, {passive: false}); window.addEventListener('touchend', stopDrag); window.addEventListener('touchmove', moveDrag, {passive: false});
+
+        function verifySuccess() {
+            isVerified = true;
+            document.getElementById('sliderText').innerHTML = '<i class="fas fa-check"></i> Terverifikasi';
+            document.getElementById('sliderText').style.color = 'var(--success)';
+            sliderHandle.innerHTML = '<i class="fas fa-check"></i>';
+            sliderHandle.style.left = (sliderContainer.offsetWidth - sliderHandle.offsetWidth) + 'px';
+            sliderBg.style.backgroundColor = 'var(--success)';
+            document.getElementById('submitBtn').classList.add('active');
+        }
+
+        function checkSession() {
+            const data = localStorage.getItem(APP_KEY);
+            const todayStr = new Date().toISOString().split('T')[0];
+            
+            if(data) {
+                const storedUser = JSON.parse(data);
+                
+                // LOGIC: Hanya otomatis login jika tanggal terakhir login HARI INI.
+                // Jika besok (tanggal beda), tampilkan layar login kembali.
+                if (storedUser.lastLoginDate === todayStr) {
+                    currentUser = storedUser;
+                    showDashboard();
+                } else {
+                    // Hari baru atau pertama kali, munculkan layar login
+                    document.getElementById('login-page').style.display = 'flex';
+                }
+            } else {
+                document.getElementById('login-page').style.display = 'flex';
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            if(!isVerified) return alert("Lakukan verifikasi geser slider dulu!");
+            
+            const u = document.getElementById('username').value.trim();
+            const p = document.getElementById('password').value;
+            const todayStr = new Date().toISOString().split('T')[0];
+
+            if (p.length < 8) {
+                alert("Password minimal harus 8 karakter!");
+                return;
+            }
+
+            const existingData = localStorage.getItem(APP_KEY);
+
+            if (existingData) {
+                const existingUser = JSON.parse(existingData);
+                // Validasi ketat: Username dan Password harus sama persis dengan data yang tersimpan
+                if (existingUser.username === u && existingUser.password === p) {
+                    currentUser = existingUser;
+                    currentUser.lastLoginDate = todayStr; // Update tanggal login ke hari ini
+                    localStorage.setItem(APP_KEY, JSON.stringify(currentUser));
+                    document.getElementById('login-page').style.display = 'none';
+                    showDashboard();
+                } else {
+                    alert("Username atau Password Salah! Gunakan akun yang sama dengan pendaftaran pertama.");
+                }
+            } else {
+                // Pendaftaran Pertama
+                const userData = { username: u, password: p, avatar: null, lastLoginDate: todayStr };
+                localStorage.setItem(APP_KEY, JSON.stringify(userData));
+                currentUser = userData;
+                document.getElementById('login-page').style.display = 'none';
+                showDashboard();
+            }
+        }
+
+        function requestLogout() { document.getElementById('logoutModal').style.display = 'flex'; }
+
+        function confirmSecureLogout(e) {
+            e.preventDefault();
+            const u = document.getElementById('logoutUser').value;
+            const p = document.getElementById('logoutPass').value;
+
+            if (p.length < 8) {
+                alert("Password minimal harus 8 karakter!");
+                return;
+            }
+
+            if(u === currentUser.username && p === currentUser.password) {
+                alert("Logout Berhasil. Data disimpan.");
+                location.reload();
+            } else {
+                alert("Username atau Password Salah! Akses ditolak.");
+            }
+        }
+
+        // --- 3. DASHBOARD CORE ---
+        function showDashboard() {
+            document.getElementById('dashboard-page').style.display = 'block';
+            document.getElementById('displayUsername').innerText = currentUser.username;
+            if(currentUser.avatar) document.getElementById('userAvatarImg').src = currentUser.avatar;
+            else document.getElementById('userAvatarImg').src = `https://ui-avatars.com/api/?name=${currentUser.username}&background=0D8ABC&color=fff`;
+            startClock();
+            loadHijriKemenag();
+            loadPrayer();
+            loadFasting();
+            loadTodos(); // Loads persistent data
+            loadFinance();
+            loadGajian();
+        }
+
+        function handleProfileUpload(input) {
+            if(input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    if(e.target.result.length > 2000000) { alert("Foto terlalu besar (Max 2MB)"); return; }
+                    currentUser.avatar = e.target.result;
+                    localStorage.setItem(APP_KEY, JSON.stringify(currentUser));
+                    document.getElementById('userAvatarImg').src = e.target.result;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // --- DATA EXPORT / IMPORT ---
+        function exportData() {
+            const allData = {
+                user: localStorage.getItem(APP_KEY),
+                todos: localStorage.getItem(TODO_KEY),
+                finance: localStorage.getItem(FIN_KEY),
+                prayer: localStorage.getItem(PRAYER_KEY),
+                fasting: localStorage.getItem(FASTING_KEY)
+            };
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(allData));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "muslim_dashboard_backup.json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        }
+
+        function handleDataImport(input) {
+            const file = input.files[0];
+            if(!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if(data.user) localStorage.setItem(APP_KEY, data.user);
+                    if(data.todos) localStorage.setItem(TODO_KEY, data.todos);
+                    if(data.finance) localStorage.setItem(FIN_KEY, data.finance);
+                    if(data.prayer) localStorage.setItem(PRAYER_KEY, data.prayer);
+                    if(data.fasting) localStorage.setItem(FASTING_KEY, data.fasting);
+                    alert("Data berhasil dipindahkan! Halaman akan dimuat ulang.");
+                    location.reload();
+                } catch(err) {
+                    alert("File data rusak atau tidak valid.");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // --- 4. TIME & DATE ---
+        function startClock() {
+            const now = new Date();
+            let timeStr = now.toLocaleTimeString('id-ID', { hour12: false });
+            let dateStr = now.toLocaleDateString('id-ID', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+            
+            // Arabic Conversion
+            if (isArabicMode) {
+                timeStr = toArabicNumerals(timeStr);
+                dateStr = translateToFullArabic(dateStr);
+            }
+
+            document.getElementById('clockTime').innerText = timeStr;
+            document.getElementById('clockDate').innerText = dateStr;
+            
+            const h = now.getHours();
+            const badge = document.getElementById('dayNightBadge');
+            
+            if (h >= 4 && h < 11) {
+                badge.innerText = "PAGI HARI"; 
+                badge.style.background = "#f59e0b"; 
+                badge.style.color="#000"; 
+            }
+            else if (h >= 11 && h < 16) { 
+                badge.innerText = "SIANG HARI"; 
+                badge.style.background = "var(--accent)"; 
+                badge.style.color="#000"; 
+            }
+            else if (h >= 16 && h < 19) { 
+                badge.innerText = "SORE HARI"; 
+                badge.style.background = "#d97706"; 
+                badge.style.color="#fff"; 
+            }
+            else { 
+                badge.innerText = "MALAM HARI"; 
+                badge.style.background = "#3b82f6"; 
+                badge.style.color="#fff"; 
+            }
+        }
+        setInterval(startClock, 1000);
+
+        function loadHijriKemenag() {
+            const now = new Date();
+            const gregorianStr = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            document.getElementById('gregorianDateDisplay').innerText = gregorianStr;
+            
+            const parts = new Intl.DateTimeFormat('id-ID-u-ca-islamic', { day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(now);
+            const d = parseInt(parts.find(p => p.type === 'day').value);
+            const mIndex = parseInt(parts.find(p => p.type === 'month').value) - 1;
+            const y = parts.find(p => p.type === 'year').value;
+            const monthName = HIJRI_MONTHS[mIndex];
+            document.getElementById('hijriDateDisplay').innerText = `${d} ${monthName} ${y} H`;
+
+            if(mIndex === 8 && d === 1) showHoliday("Tahun Baru Islam 1 Muharram");
+            else if(mIndex === 2 && d === 12) showHoliday("Maulid Nabi Muhammad SAW");
+            else if(mIndex === 6 && d === 27) showHoliday("Isra Mi'raj");
+            else if(mIndex === 8 && d === 17) showHoliday("Nuzulul Qur'an");
+            else if(mIndex === 8 && d === 1) showHoliday("Idul Fitri 1 Syawal");
+            else if(mIndex === 11 && d === 10) showHoliday("Idul Adha 10 Zulhijjah");
+        }
+
+        function showHoliday(text) {
+            const el = document.getElementById('holidayMsg');
+            el.innerText = "🎉 " + text;
+            el.style.display = 'block';
+        }
+
+        function loadGajian() {
+            const d = parseInt(new Intl.DateTimeFormat('id-ID-u-ca-islamic', {day:'numeric'}).formatToParts(new Date()).find(p=>p.type==='day').value);
+            const txt = document.getElementById('gajianText');
+            const badge = document.getElementById('gajianBadge');
+            if(d >= 29) {
+                txt.innerText = "BULAN GAJIAN!"; txt.style.color = "var(--success)";
+                badge.innerText = "Akhir Bulan Qomariyah"; badge.style.background = "rgba(16,185,129,0.2)"; badge.style.color = "var(--success)";
+            } else {
+                txt.innerText = (29-d) + " Hari Lagi"; txt.style.color = "var(--text-light)";
+                badge.innerText = "Menunggu"; badge.style.background = "rgba(255,255,255,0.05)"; badge.style.color = "var(--text-dim)";
+            }
+            const endYear = new Date(new Date().getFullYear(), 11, 31);
+            const diff = endYear - new Date();
+            document.getElementById('yearCountdown').innerText = Math.ceil(diff / (1000*60*60*24));
+        }
+
+        // --- 5. PRAYER & FASTING ---
+        function loadPrayer() {
+            navigator.geolocation.getCurrentPosition((pos) => {
+                const now = new Date();
+                const url = `https://api.aladhan.com/v1/timings/${now.getDate()}-${now.getMonth()+1}-${now.getFullYear()}?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&method=20`;
+                fetch(url).then(r=>r.json()).then(res=>{
+                    if(res.code==200) renderPrayer(res.data.timings);
+                });
+            }, () => renderPrayer({Fajr:"04:40", Dhuhr:"12:00", Asr:"15:15", Maghrib:"18:00", Isha:"19:15"}));
+        }
+
+        function renderPrayer(t) {
+            const list = ["Subuh","Dzuhur","Ashar","Maghrib","Isya"];
+            const keys = ["Fajr","Dhuhr","Asr","Maghrib","Isha"];
+            const k = PRAYER_KEY + new Date().toISOString().split('T')[0];
+            const done = JSON.parse(localStorage.getItem(k)) || {};
+            let html = "";
+            keys.forEach((key, i) => {
+                const isDone = done[list[i]] ? 'checked' : '';
+                const style = done[list[i]] ? 'text-decoration:line-through; color:#666;' : '';
+                html += `<div class="prayer-row">
+                    <span style="${style}">${list[i]}</span>
+                    <div>
+                        <span style="margin-right:10px; font-family:monospace;">${t[key]}</span>
+                        <input type="checkbox" ${isDone} onchange="togglePrayer('${list[i]}')">
+                    </div>
+                </div>`;
+            });
+            document.getElementById('prayerList').innerHTML = html;
+        }
+
+        function togglePrayer(name) {
+            const k = PRAYER_KEY + new Date().toISOString().split('T')[0];
+            let d = JSON.parse(localStorage.getItem(k)) || {};
+            d[name] = !d[name];
+            localStorage.setItem(k, JSON.stringify(d));
+            loadPrayer();
+        }
+
+        function loadFasting() {
+            const todayKey = new Date().toISOString().split('T')[0];
+            const log = JSON.parse(localStorage.getItem(FASTING_KEY)) || [];
+            const todayLog = log.find(x => x.date === todayKey);
+            
+            const typeInput = document.getElementById('fastingTypeInput');
+            const statusCheck = document.getElementById('fastingCheck');
+            const label = document.getElementById('fastingLabel');
+
+            if (todayLog) {
+                typeInput.value = todayLog.type; 
+                statusCheck.checked = todayLog.status;
+                label.innerText = todayLog.status ? "Sedang Berpuasa" : "Tidak / Batal";
+                label.style.color = todayLog.status ? "var(--success)" : "var(--text-dim)";
+            } else {
+                typeInput.value = ""; 
+                statusCheck.checked = false;
+                label.innerText = "Tidak Berpuasa";
+                label.style.color = "var(--text-dim)";
+            }
+        }
+
+        function toggleFasting() {
+            const isChecked = document.getElementById('fastingCheck').checked;
+            const typeText = document.getElementById('fastingTypeInput').value.trim();
+            const todayKey = new Date().toISOString().split('T')[0];
+            
+            if (isChecked && !typeText) {
+                alert("Mohon isi jenis puasa terlebih dahulu!");
+                document.getElementById('fastingCheck').checked = false;
+                return;
+            }
+
+            let log = JSON.parse(localStorage.getItem(FASTING_KEY)) || [];
+            log = log.filter(x => x.date !== todayKey);
+            log.push({ date: todayKey, type: typeText || "Puasa Sunnah", status: isChecked });
+            localStorage.setItem(FASTING_KEY, JSON.stringify(log));
+            loadFasting();
+        }
+
+        function showHistory() {
+            const log = JSON.parse(localStorage.getItem(FASTING_KEY)) || [];
+            const container = document.getElementById('fastingHistoryList');
+            container.innerHTML = "";
+            if(log.length === 0) container.innerHTML = "Belum ada riwayat.";
+            else {
+                log.reverse().forEach(item => {
+                    container.innerHTML += `
+                    <div style="padding:10px; border-bottom:1px solid #333;">
+                        <div style="display:flex; justify-content:space-between;">
+                            <strong>${item.date}</strong>
+                            <span class="${item.status ? 'text-success' : 'text-danger'}">${item.status ? 'Berpuasa' : 'Batal'}</span>
+                        </div>
+                        <small style="color:#aaa">${item.type}</small>
+                    </div>`;
+                });
+            }
+            document.getElementById('historyModal').style.display = 'flex';
+        }
+
+        // --- 6. FINANCE ---
+        function loadFinance() {
+            const data = JSON.parse(localStorage.getItem(FIN_KEY)) || [];
+            const list = document.getElementById('transHistory');
+            list.innerHTML = "";
+            let inT = 0, outT = 0;
+
+            data.reverse().forEach(item => {
+                if(item.type === 'in') inT += item.amount; else outT += item.amount;
+                
+                list.innerHTML += `
+                <div class="trans-row ${item.type==='in'?'plus':'minus'}">
+                    <div>
+                        <b>${item.note}</b>
+                        <br><small style="color:var(--text-dim)">${item.date}</small>
+                    </div>
+                    <div class="trans-amount">
+                        ${item.type==='in'?'+':'-'} Rp ${item.amount.toLocaleString('id-ID')}
+                    </div>
+                    <div class="trans-delete" onclick="deleteTransaction(${item.id})" title="Hapus Data">
+                        <i class="fas fa-trash-alt"></i>
+                    </div>
+                </div>`;
+            });
+
+            document.getElementById('totalIn').innerText = "Rp " + inT.toLocaleString('id-ID');
+            document.getElementById('totalOut').innerText = "Rp " + outT.toLocaleString('id-ID');
+            document.getElementById('totalBalance').innerText = "Rp " + (inT - outT).toLocaleString('id-ID');
+        }
+
+        function addTransaction() {
+            const note = document.getElementById('finNote').value;
+            const amt = parseFloat(document.getElementById('finAmount').value);
+            const type = document.getElementById('finType').value;
+
+            if(!note || isNaN(amt) || amt <= 0) return alert("Data tidak valid!");
+            if(amt > 25000000) {
+                alert("Maksimal transaksi adalah Rp 25.000.000");
+                return;
+            }
+
+            const data = JSON.parse(localStorage.getItem(FIN_KEY)) || [];
+            data.push({ id: Date.now(), date: new Date().toLocaleDateString('id-ID'), note, amount: amt, type });
+            localStorage.setItem(FIN_KEY, JSON.stringify(data));
+            
+            document.getElementById('finNote').value = "";
+            document.getElementById('finAmount').value = "";
+            loadFinance();
+        }
+
+        function deleteTransaction(id) {
+            if(!confirm("Yakin ingin menghapus data ini?")) return;
+            let data = JSON.parse(localStorage.getItem(FIN_KEY)) || [];
+            data = data.filter(item => item.id !== id);
+            localStorage.setItem(FIN_KEY, JSON.stringify(data));
+            loadFinance();
+        }
+
+        // --- 7. TODO (FIXED FOR PERSISTENCE) ---
+        function loadTodos() {
+            // Menggunakan Key Statis agar data tidak hilang besok
+            const data = JSON.parse(localStorage.getItem(TODO_KEY)) || [];
+            const l = document.getElementById('todoList');
+            l.innerHTML = "";
+            
+            data.forEach((t,i) => {
+                l.innerHTML += `<div class="todo-item ${t.done?'done':''}">
+                    <div class="checkbox-custom" onclick="toggleTodo(${i})"></div>
+                    <span onclick="toggleTodo(${i})" style="flex:1; cursor:pointer;">${t.text}</span>
+                    <i class="fas fa-trash text-danger" style="cursor:pointer;" onclick="delTodo(${i})"></i>
+                </div>`;
+            });
+        }
+        function addTodo() {
+            const txt = document.getElementById('todoInput').value;
+            if(!txt) return;
+            const d = JSON.parse(localStorage.getItem(TODO_KEY)) || [];
+            d.push({text:txt, done:false, date: new Date().toLocaleDateString('id-ID')});
+            localStorage.setItem(TODO_KEY, JSON.stringify(d));
+            document.getElementById('todoInput').value = "";
+            loadTodos();
+        }
+        function toggleTodo(i) {
+            const d = JSON.parse(localStorage.getItem(TODO_KEY)) || [];
+            d[i].done = !d[i].done;
+            localStorage.setItem(TODO_KEY, JSON.stringify(d));
+            loadTodos();
+        }
+        function delTodo(i) {
+            if(!confirm("Hapus?")) return;
+            let d = JSON.parse(localStorage.getItem(TODO_KEY)) || [];
+            d.splice(i,1);
+            localStorage.setItem(TODO_KEY, JSON.stringify(d));
+            loadTodos();
+        }
+        function handleEnter(e) { if(e.key === 'Enter') addTodo(); }
+
+        // INIT
+        checkSession();
+    </script>
+</body>
+</html>
